@@ -1,0 +1,39 @@
+{
+  "status": ["Neu", "In Kontakt", "Call gebucht", "Call geführt", "Follow-up", "Gekauft", "Nicht erschienen", "Abgesagt", "Raus"],
+  "lead_felder": [
+    {"name": "Quelle", "type": "choices", "choices": ["Instagram", "Werbung", "Webinar", "Empfehlung", "Website", "Andere"]},
+    {"name": "Setter", "type": "user"},
+    {"name": "Closer", "type": "user"},
+    {"name": "Call am", "type": "datetime"},
+    {"name": "Follow-up am", "type": "datetime"},
+    {"name": "Erster Anruf am", "type": "datetime"},
+    {"name": "Speed to Lead (Min.)", "type": "number"},
+    {"name": "Nicht anrufen", "type": "choices", "choices": ["Ja"]}
+  ],
+  "formulare": [
+    {
+      "name": "1 Vor dem Call",
+      "description": "Füllt der Setter aus. Der Closer liest es zwei Minuten vor dem Call.",
+      "felder": [
+        {"name": "Was ist das Ziel?", "type": "textarea", "required": true},
+        {"name": "Was hält ihn auf?", "type": "textarea", "required": true},
+        {"name": "Wann will er starten?", "type": "choices", "choices": ["Sofort", "In 1 bis 3 Monaten", "Später", "Weiß er nicht"], "required": true},
+        {"name": "Was hat er schon probiert?", "type": "textarea"},
+        {"name": "Entscheidet er allein?", "type": "choices", "choices": ["Ja", "Mit Partner", "Mit Geschäftspartner", "Nicht gefragt"]},
+        {"name": "Sein wichtigster Satz", "type": "textarea"}
+      ]
+    },
+    {
+      "name": "2 Nach dem Call",
+      "description": "Füllt der Closer direkt nach dem Auflegen aus.",
+      "felder": [
+        {"name": "Ergebnis", "type": "choices", "choices": ["Gekauft", "Follow-up", "Raus", "Nicht erschienen", "Abgesagt"], "required": true},
+        {"name": "Grund", "type": "choices", "choices": ["Passt, hat gekauft", "Preis", "Zeit", "Will mit Partner sprechen", "Vertraut uns noch nicht", "Falscher Zeitpunkt", "Passt nicht zum Angebot", "Nicht gesprochen"], "required": true},
+        {"name": "Grund in seinen Worten", "type": "textarea"},
+        {"name": "Genannter Preis", "type": "number"},
+        {"name": "Nächster Termin", "type": "datetime"},
+        {"name": "Link zur Aufnahme", "type": "text"}
+      ]
+    }
+  ]
+}
