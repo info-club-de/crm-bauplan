@@ -58,13 +58,13 @@ Claude liest [CLAUDE.md](CLAUDE.md), stellt dir ein paar Fragen, passt den Plan 
 git clone https://github.com/info-club-de/crm-bauplan && cd crm-bauplan
 read -rs CLOSE_API_KEY && export CLOSE_API_KEY   # Schlüssel einfügen, Enter
 
-python3 bauen.py           # zeigt nur, was fehlt
+python3 bauen.py           # schaut nach, was fehlt, und ändert nichts
 python3 bauen.py --bauen   # legt es an
 ```
 
 Den Schlüssel findest du in Close unter Settings, Developer, API Keys. Er gehört in kein Dokument und in keinen Chat.
 
-Das Skript legt nur an, was fehlt. Es ändert und löscht nichts, was schon da ist. Wenn es unterwegs abbricht, startest du es nochmal.
+Das Skript legt nur an, was fehlt. Es ändert und löscht nichts, was schon da ist. Wenn es unterwegs abbricht, startest du es nochmal. Arbeitest du mit anderen im selben Konto, sehen sie die 14 Ansichten auch.
 
 **Einmal von Hand:** Close bringt eigene Status mit. Lösch die, die du nicht brauchst, bevor der erste Lead drin ist. Danach hängen Leads daran.
 
@@ -111,7 +111,7 @@ Fünf Tage, zwei Versuche pro Tag, dazwischen mindestens vier Stunden. Close zä
 | 02 Tag 1, zweiter Versuch | einmal angerufen, vier Stunden vorbei |
 | 03 bis 06, Tag 2 bis 5 | die nächsten zwei Versuche pro Tag |
 
-Ein Lead steht immer nur in einer Liste. Sobald du anrufst, verschwindet er und taucht auf, wenn der nächste Versuch dran ist. Wer rangeht, bekommt einen neuen Status und ist aus den Listen raus.
+Ein Lead steht immer nur in einer Liste. Sobald du anrufst, verschwindet er und taucht auf, wenn der nächste Versuch dran ist. Wenn jemand rangeht, setzt du den neuen Status und der Lead ist aus den Listen raus.
 
 Ruf vormittags und am späten Nachmittag an. Zwei Versuche um zehn Uhr erreichen dieselbe Person im selben Meeting.
 

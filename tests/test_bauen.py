@@ -112,6 +112,32 @@ class NetzTest(unittest.TestCase):
             bauen.Close("x").anlegen("status/lead", {"label": "Neu"})
         self.assertEqual(offen.call_count, 1)
 
+    def test_lesen_wird_bei_kurzem_ausfall_wiederholt(self) -> None:
+        antwort = mock.MagicMock()
+        antwort.__enter__.return_value.read.return_value = b'{"data": [], "has_more": false}'
+        with mock.patch("bauen.time.sleep"), mock.patch("urllib.request.urlopen", side_effect=[self._fehler(503), antwort]):
+            self.assertEqual(bauen.Close("x").liste("status/lead"), [])
+
+    def test_schreiben_wird_bei_ausfall_nicht_wiederholt(self) -> None:
+        with mock.patch("urllib.request.urlopen", side_effect=self._fehler(503)) as offen, self.assertRaises(bauen.CloseFehler):
+            bauen.Close("x").anlegen("status/lead", {"label": "Neu"})
+        self.assertEqual(offen.call_count, 1)
+
+    def test_kaputte_antworten_werden_zur_klaren_meldung(self) -> None:
+        for inhalt in (b"<html>", b"{}", TimeoutError("zu langsam")):
+            antwort = mock.MagicMock()
+            antwort.__exit__.return_value = False
+            antwort.__enter__.return_value.read.side_effect = [inhalt] * bauen.VERSUCHE
+            with self.subTest(inhalt), mock.patch("bauen.time.sleep"), mock.patch("urllib.request.urlopen", return_value=antwort), self.assertRaises(bauen.CloseFehler):
+                bauen.Close("x").liste("status/lead")
+
+    def test_abbruch_mit_strg_c_sagt_wie_es_weitergeht(self) -> None:
+        ausgabe = io.StringIO()
+        with mock.patch.dict("os.environ", {"CLOSE_API_KEY": "x"}), mock.patch("sys.argv", ["bauen.py"]), \
+                mock.patch("bauen.baue", side_effect=KeyboardInterrupt), mock.patch("sys.stderr", ausgabe):
+            self.assertEqual(bauen.main(), 1)
+        self.assertIn("nochmal starten", ausgabe.getvalue())
+
     def test_schluessel_steht_nie_in_der_fehlermeldung(self) -> None:
         with mock.patch("urllib.request.urlopen", side_effect=self._fehler(401)), self.assertRaises(bauen.CloseFehler) as fehler:
             bauen.Close("geheim123").liste("status/lead")

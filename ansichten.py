@@ -64,7 +64,7 @@ def anruf_tag(tag: int, *grund: dict) -> dict:
     letzter = _feld("last_outgoing_call_date")
     zweiter = und(zahl("num_outgoing_calls", gte=2 * tag - 1, lt=2 * tag), zeit(letzter, bis=vor(hours=ABSTAND_STUNDEN)))
     if tag == 1:
-        return ansicht("02 Tag 1, zweiter Versuch", "Heute schon einmal angerufen, vier Stunden sind vorbei.", *grund, zweiter)
+        return ansicht("02 Tag 1, zweiter Versuch", "Einmal angerufen, vier Stunden sind vorbei.", *grund, zweiter)
     erster = und(zahl("num_outgoing_calls", gte=2 * tag - 2, lt=2 * tag - 1), zeit(letzter, bis=HEUTE_START))
     return ansicht(f"0{tag + 1} Tag {tag}", "Zwei Versuche am Tag, mindestens vier Stunden Abstand.", *grund, oder(erster, zweiter))
 

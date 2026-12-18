@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import json
 import os
 import sys
@@ -27,6 +28,7 @@ API = "https://api.close.com/api/v1/"
 VERSUCHE = 5
 SEITE = 100
 WARTEN_HOECHSTENS = 60.0
+KURZ_WEG = {500, 502, 503, 504}  # Close ist kurz nicht erreichbar
 PAUSE_ANSICHTEN = 1.1  # Close sortiert Ansichten nach Anlagezeit
 PLAN = Path(__file__).resolve().parent / "bauplan.json"
 
@@ -49,14 +51,19 @@ class Close:
                 with urllib.request.urlopen(anfrage, timeout=60) as antwort:
                     return json.loads(antwort.read() or b"{}")
             except urllib.error.HTTPError as fehler:
-                text = fehler.read().decode(errors="replace")[:400]
-                if fehler.code != 429 or versuch == VERSUCHE:
+                with fehler:
+                    text = fehler.read().decode(errors="replace")[:400]
+                nochmal = fehler.code == 429 or (methode == "GET" and fehler.code in KURZ_WEG)
+                if not nochmal or versuch == VERSUCHE:
                     raise CloseFehler(f"{methode} {pfad}: HTTP {fehler.code} {text}") from None
                 time.sleep(_wartezeit(fehler.headers.get("Retry-After")))
-            except urllib.error.URLError as fehler:
+            except json.JSONDecodeError:
+                raise CloseFehler(f"{methode} {pfad}: Die Antwort von Close war nicht lesbar.") from None
+            except (OSError, http.client.HTTPException) as fehler:
                 # Nach einem Netzfehler ist offen, ob Close die Anfrage schon ausgeführt hat.
                 if methode != "GET" or versuch == VERSUCHE:
-                    raise CloseFehler(f"{methode} {pfad}: keine Verbindung ({fehler.reason})") from None
+                    grund = getattr(fehler, "reason", None) or fehler or type(fehler).__name__
+                    raise CloseFehler(f"{methode} {pfad}: keine Verbindung ({grund})") from None
                 time.sleep(2 * versuch)
         raise CloseFehler(f"{methode} {pfad}: zu viele Versuche")
 
@@ -64,6 +71,8 @@ class Close:
         alle: list[dict] = []
         while True:
             seite = self.anfrage("GET", pfad, _limit=SEITE, _skip=len(alle))
+            if not isinstance(seite, dict) or "data" not in seite:
+                raise CloseFehler(f"GET {pfad}: Close hat keine Liste geschickt.")
             alle = [*alle, *seite["data"]]
             if not seite.get("has_more") or not seite["data"]:
                 return alle
@@ -138,7 +147,7 @@ def main() -> int:
         return 2
     try:
         neu = baue(Close(schluessel), json.loads(PLAN.read_text(encoding="utf-8")), schreiben)
-    except CloseFehler as fehler:
+    except (CloseFehler, KeyboardInterrupt) as fehler:
         print(f"\nAbgebrochen. {fehler}\nWas schon angelegt ist, bleibt. Du kannst das Skript einfach nochmal starten.", file=sys.stderr)
         return 1
     if not neu:
